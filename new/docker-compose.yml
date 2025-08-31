@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: anonymous_qa_mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+
+  bot:
+    build: .
+    container_name: anonymous_qa_bot
+    restart: unless-stopped
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - BOT_USERNAME=${BOT_USERNAME}
+      - MONGO_URI=mongodb://admin:password123@mongodb:27017/
+      - ADMIN_IDS=${ADMIN_IDS}
+      - WEBHOOK_URL=${WEBHOOK_URL}
+    depends_on:
+      - mongodb
+    volumes:
+      - ./logs:/app/logs
+
+volumes:
+  mongodb_data:
